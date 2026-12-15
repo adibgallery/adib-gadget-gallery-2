@@ -493,4 +493,3 @@ adminLoginMenuBtn.addEventListener("click", function () {
 });
 
 function showAdminPanel() { customerView.style.display = "none"; adminPanel.style.display = "block"; window.scrollTo(0, 0); renderAdminList(); }
-function showCustomerView() { adminPanel.style.display = "none"; customerView.
