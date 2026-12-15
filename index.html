@@ -9,7 +9,10 @@
 <body>
   <div id="customerView">
     <div class="top-corner-bar">
-      <button class="corner-arrow-btn" id="openMenuBtn" type="button" aria-label="Options">›</button>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <button class="corner-arrow-btn" id="openMenuBtn" type="button" aria-label="Options">›</button>
+        <button id="adminPriceToggle" type="button" style="display:none; background:#111; color:#fff; border:1px solid #0088ff; border-radius:15px; padding:3px 9px; font-size:11px; font-weight:bold; cursor:pointer;">👁️ ৳ ON</button>
+      </div>
       <div class="live-stats-pill">
         <span class="active-dot"></span>
         <span>Active: <strong id="activeCount">1</strong></span>
@@ -50,7 +53,7 @@
       <input type="text" id="searchInput" placeholder="Search product... / প্রোডাক্টের নাম লিখে খুঁজুন..." />
     </div>
 
-    <div class="sort-bar">
+    <div class="sort-bar" id="sortBar" style="display:none;">
       <span class="sort-label">Sort:</span>
       <button class="sort-btn active" id="sortDefault" type="button">New</button>
       <button class="sort-btn" id="sortLow" type="button">Lowest Price ↑</button>
@@ -97,7 +100,7 @@
       <div class="form-group">
         <label for="pFiles">৫. প্রোডাক্টের ছবি সিলেক্ট করুন (১টি বা ২-৩টি একসাথে) *</label>
         <input type="file" id="pFiles" accept="image/*" multiple />
-        <div class="admin-note" id="photoNote">গ্যালারি থেকে একসাথে একাধিক ছবিও সিলেক্ট করতে পারবেন। সব প্রোডাক্টে অটোমেটিক আপনার WhatsApp (01868963749) Order Now বাটন যুক্ত হয়ে যাবে।</div>
+        <div class="admin-note" id="photoNote">গ্যালারি থেকে একসাথে একাধিক ছবিও সিলেক্ট করতে পারবেন।</div>
       </div>
       <div class="btn-row">
         <button class="btn-primary" id="saveProductBtn" type="button">💾 Save / আপলোড করুন</button>
@@ -162,6 +165,6 @@
   </div>
 
   <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="app.js?v=4"></script>
+  <script defer src="app.js?v=5"></script>
 </body>
 </html>
