@@ -377,4 +377,88 @@
       st.textContent = "সেভ হচ্ছে...";
       const { error } = await client.from("spin_settings").update(payload).eq("id", 1);
       if (error) { st.textContent = "❌ " + error.message; return; }
-      st.textContent = "✅ স্পিন সেটিংস সেভ হয়
+      st.textContent = "✅ স্পিন সেটিংস সেভ হয়েছে!";
+      await loadSpinSettingsAndWinners();
+    });
+  }
+
+  async function loadAdminSpinPanel(client) {
+    injectSpinAdminCard();
+    document.getElementById("admSpinMode").value = spinSettings.mode || "trial";
+    document.getElementById("admSpinStart").value = String(spinSettings.start_hour ?? 9);
+    document.getElementById("admSpinEnd").value = String(spinSettings.end_hour ?? 22);
+    document.getElementById("admFreePrize").value = spinSettings.free_prize || "🎁 MEGA GIFT";
+    document.getElementById("admAutoPub").checked = Boolean(spinSettings.auto_publish);
+
+    const listEl = document.getElementById("admWinnersList");
+    const { data, error } = await client.from("spin_winners").select("*").order("created_at", { ascending: false }).limit(40);
+    if (error) { listEl.textContent = "লোড হয়নি: " + error.message; return; }
+    if (!data || data.length === 0) { listEl.textContent = "এখনো কেউ স্পিন করেনি।"; return; }
+
+    listEl.innerHTML = "";
+    data.forEach(function (w) {
+      const row = document.createElement("div"); row.className = "spin-admin-row";
+      const info = document.createElement("div");
+      info.innerHTML = "<strong>" + w.name.replace(/</g, "&lt;") + "</strong> (" + w.phone.replace(/</g, "&lt;") + ")<br>" +
+        "<span style='color:#0369a1;font-weight:bold;'>" + w.prize.replace(/</g, "&lt;") + "</span> • কোড: <strong>" + w.code.replace(/</g, "&lt;") + "</strong>";
+      const btns = document.createElement("div"); btns.className = "admin-item-btns";
+
+      const pubBtn = document.createElement("button"); pubBtn.type = "button";
+      pubBtn.className = "btn-small " + (w.show_on_site ? "btn-instock" : "btn-edit");
+      pubBtn.textContent = w.show_on_site ? "👁️ হেডলাইনে আছে" : "📢 হেডলাইনে দিন";
+      pubBtn.addEventListener("click", async function () {
+        await client.from("spin_winners").update({ show_on_site: !w.show_on_site }).eq("id", w.id);
+        await loadSpinSettingsAndWinners();
+        await loadAdminSpinPanel(client);
+      });
+
+      const colBtn = document.createElement("button"); colBtn.type = "button";
+      colBtn.className = "btn-small " + (w.collected ? "btn-instock" : "btn-sold");
+      colBtn.textContent = w.collected ? "✓ প্রাইজ নিয়েছে" : "Collected?";
+      colBtn.addEventListener("click", async function () {
+        await client.from("spin_winners").update({ collected: !w.collected }).eq("id", w.id);
+        await loadAdminSpinPanel(client);
+      });
+
+      const delBtn = document.createElement("button"); delBtn.type = "button";
+      delBtn.className = "btn-small btn-del"; delBtn.textContent = "🗑️";
+      delBtn.addEventListener("click", async function () {
+        await client.from("spin_winners").delete().eq("id", w.id);
+        await loadSpinSettingsAndWinners();
+        await loadAdminSpinPanel(client);
+      });
+
+      btns.append(pubBtn, colBtn, delBtn);
+      row.append(info, btns);
+      listEl.appendChild(row);
+    });
+  }
+
+  let spinBound = false;
+  function tryBindSpin() {
+    if (spinBound) return true;
+    const client = typeof getSupabase === "function" ? getSupabase() : null;
+    if (!client) return false;
+    spinBound = true;
+    client.auth.getSession().then(function (res) {
+      spinSession = res && res.data ? res.data.session : null;
+      updateFloatBtn();
+      if (spinSession) loadAdminSpinPanel(client);
+    }).catch(function () {});
+    client.auth.onAuthStateChange(function (_ev, session) {
+      spinSession = session || null;
+      updateFloatBtn();
+      if (spinSession) loadAdminSpinPanel(client);
+    });
+    return true;
+  }
+
+  loadSpinSettingsAndWinners();
+  if (!tryBindSpin()) {
+    let tries = 0;
+    const t = setInterval(function () {
+      tries++;
+      if (tryBindSpin() || tries > 60) clearInterval(t);
+    }, 250);
+  }
+})();
