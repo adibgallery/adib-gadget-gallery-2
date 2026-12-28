@@ -293,4 +293,30 @@
           localStorage.setItem("adib_sp_cnt_r" + rnd, "1");
           localStorage.setItem("adib_sp_p1_r" + rnd, JSON.stringify({ name, phone, prize1: prize, code1: code }));
         }
-        fetch(SUPABASE_URL + "/rest/v1/rpc
+        fetch(SUPABASE_URL + "/rest/v1/rpc/submit_spin_result", { method: "POST", headers: hdr, body: JSON.stringify({ p_name: name, p_phone: phone, p_prize: prize, p_code: code, p_is_win: true }) }).catch(() => {});
+        spName.disabled = true; spPhone.disabled = true;
+        spRemBadge.textContent = "🎯 সুযোগ বাকি: ২টির মধ্যে ১টি";
+        spMidWin.style.display = "block";
+        spMidWin.textContent = "🎉 ১ম স্পিনে পেয়েছেন: " + prize + " — এবার ২য় স্পিন দিন!";
+        spGoBtn.textContent = "🎡 ২য় স্পিন ঘোরান (Spin 2/2)";
+      } else {
+        let p1 = isAdm ? admP1 : null;
+        if (!isAdm) {
+          try { const r1 = JSON.parse(localStorage.getItem("adib_sp_p1_r" + rnd) || "null"); if (r1) p1 = r1.prize1; } catch (e) {}
+          localStorage.setItem("adib_sp_cnt_r" + rnd, "2");
+          localStorage.removeItem("adib_sp_p1_r" + rnd);
+        }
+        const summary = p1 ? ("১) " + p1 + " + ২) " + prize) : prize;
+        if (!isAdm) {
+          try { localStorage.setItem("adib_sp_done_r" + rnd, JSON.stringify({ name, phone, prizeSummary: summary, code, photo: "" })); } catch (e) {}
+        }
+        fetch(SUPABASE_URL + "/rest/v1/rpc/submit_spin_result", { method: "POST", headers: hdr, body: JSON.stringify({ p_name: name, p_phone: phone, p_prize: summary, p_code: code, p_is_win: true }) })
+          .then(() => showWin(name, phone, summary, code, "")).catch(() => showWin(name, phone, summary, code, ""));
+      }
+    }
+    requestAnimationFrame(anim);
+  });
+
+  window._sp = { getCfg: () => cfg, setSes: (s) => { ses = s; updBtn(); }, updBtn: updBtn, loadAll: loadAll, refreshAdm: null };
+  loadAll();
+})();
