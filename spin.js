@@ -1,16 +1,21 @@
 (function () {
   const FB_URL = "https://www.facebook.com/share/1EkU7uFkUy/";
   const P = [
-    { l: "🎁 MEGA GIFT", s: "MEGA GIFT", c1: "#f87171", c2: "#991b1b", w: 1 },
-    { l: "💰 20% DISCOUNT", s: "20% OFF", c1: "#38bdf8", c2: "#1d4ed8", w: 7 },
-    { l: "🎉 BUY 1 GET 1 FREE", s: "BUY 1 GET 1", c1: "#a78bfa", c2: "#5b21b6", w: 2 },
-    { l: "⭐ LUCKY CUSTOMER", s: "LUCKY", c1: "#34d399", c2: "#065f46", w: 25 },
-    { l: "🪙 50 TAKA OFF", s: "50 TK OFF", c1: "#fbbf24", c2: "#b45309", w: 45 },
-    { l: "🎁 SURPRISE GIFT", s: "SURPRISE", c1: "#22d3ee", c2: "#0e7490", w: 20 }
+    { s: "MEGA GIFT", c1: "#f87171", c2: "#991b1b" },
+    { s: "TRY AGAIN", c1: "#64748b", c2: "#1e293b" },
+    { s: "20% OFF", c1: "#38bdf8", c2: "#1d4ed8" },
+    { s: "50 TK OFF", c1: "#fbbf24", c2: "#b45309" },
+    { s: "BUY 1 GET 1", c1: "#a78bfa", c2: "#5b21b6" },
+    { s: "TRY AGAIN", c1: "#475569", c2: "#0f172a" },
+    { s: "LUCKY", c1: "#34d399", c2: "#065f46" },
+    { s: "SURPRISE", c1: "#22d3ee", c2: "#0e7490" }
   ];
   let cfg = { mode: "trial", start_hour: 9, end_hour: 22, free_prize: "🎁 MEGA GIFT", spin_round: 1 };
   let ses = null, busy = false, ang = 0, ledTick = 0;
-  let admStep = 0, admP1 = null;
+
+  const extraCss = document.createElement("style");
+  extraCss.textContent = ".win-chip{font-size:13px;padding:4px 12px 4px 5px}.win-chip img{width:38px;height:38px;border-width:2px}";
+  document.head.appendChild(extraCss);
 
   const wBar = document.createElement("div"); wBar.className = "winner-bar";
   const wLbl = document.createElement("div"); wLbl.className = "winner-head-lbl"; wLbl.textContent = "🏆 আজকের স্পিন বিজয়ী তালিকা (Spin Winners):";
@@ -22,48 +27,47 @@
   document.body.appendChild(fBtn);
 
   const mod = document.createElement("div"); mod.className = "spin-modal-bg";
-  mod.innerHTML = `<div class="spin-card"><button class="spin-close" id="spClose" type="button">✕</button><div class="spin-head">🎡 SPIN &amp; WIN</div><div class="spin-brand">ADIB GADGET GALLERY - 2</div><div class="spin-sub">SPIN THE WHEEL • WIN AMAZING REWARDS!</div><div class="spin-rule">📌 <strong>নিয়ম:</strong> ১টি মোবাইল/নম্বর থেকে <strong>সর্বোচ্চ ২ বার</strong> সুযোগ পাবেন—এর বেশি না! নতুন অফার আসলে আবার পাবেন।<br>📸 ২টি স্পিন শেষে <strong>১টি ছবি আপলোড</strong> করলে WhatsApp ও বিজয়ী লিস্ট আনলক হবে।</div><div id="fbLockArea" class="fb-lock-box" style="display:none;"><div class="fb-lock-title">🔒 স্পিন আনলক করতে Facebook পেজ Follow করুন</div><div class="fb-lock-desc">নিচের বাটনে চাপ দিয়ে আমাদের অফিসিয়াল Facebook পেজে <strong>Follow</strong> করে এখানে ফিরে আসুন—সাথে সাথেই স্পিন চাকা খুলে যাবে!</div><a id="fbFollowBtn" class="fb-follow-btn" href="${FB_URL}" target="_blank" rel="noopener noreferrer">👍 Facebook পেজ Follow করুন ও আনলক করুন</a><div id="fbWaitMsg" class="fb-wait-msg"></div><button id="fbAdmSkip" type="button" style="display:none;margin-top:8px;background:none;border:none;color:#94a3b8;text-decoration:underline;font-size:12px;cursor:pointer;">Admin Test: Skip Follow</button></div><div id="spWheelArea" style="display:none;"><div class="spin-badge-row" id="spRemBadge">🎯 সুযোগ বাকি: ২টির মধ্যে ২টি</div><div class="spin-mid-win" id="spMidWin" style="display:none;"></div><div class="wheel-stage"><div class="wheel-wrap"><div class="wheel-pointer"></div><canvas id="spinCanvas" width="540" height="540"></canvas></div><div class="wheel-stand"></div></div><div class="spin-inputs"><input type="text" id="spName" name="cust_spin_n" autocomplete="off" placeholder="আপনার নাম লিখুন *" /><input type="tel" id="spPhone" name="cust_spin_p" autocomplete="off" placeholder="মোবাইল নম্বর (017XXXXXXXX) *" /></div><button class="spin-go-btn" id="spGoBtn" type="button">🎡 ১ম স্পিন ঘোরান (Spin 1/2)</button><div class="spin-msg" id="spMsg"></div></div><div id="spWinArea" style="display:none;"></div><div class="spin-foot">EVERY SPIN IS A CHANCE TO WIN!<br>THANK YOU FOR SHOPPING WITH US ❤️</div></div>`;
+  mod.innerHTML = `<div class="spin-card"><button class="spin-close" id="spClose" type="button">✕</button><div class="spin-head">🎡 SPIN &amp; WIN</div><div class="spin-brand">ADIB GADGET GALLERY - 2</div><div class="spin-sub">SPIN THE WHEEL • WIN AMAZING REWARDS!</div><div class="spin-rule">📌 <strong>নিয়ম:</strong> ১টি মোবাইল/নম্বর থেকে <strong>সর্বোচ্চ ২ বার</strong> সুযোগ পাবেন। যেকোনো ১ বার জিতলেই আর ঘোরানো যাবে না।<br>📸 জিতলে <strong>১টি ছবি আপলোড</strong> করলে WhatsApp ও বিজয়ী লিস্ট আনলক হবে।</div><div id="fbLockArea" class="fb-lock-box" style="display:none;"><div class="fb-lock-title">🔒 স্পিন আনলক করতে Facebook পেজ Follow করুন</div><div class="fb-lock-desc">নিচের বাটনে চাপ দিয়ে আমাদের অফিসিয়াল Facebook পেজে <strong>Follow</strong> করে এখানে ফিরে আসুন—সাথে সাথেই চাকা খুলে যাবে!</div><a id="fbFollowBtn" class="fb-follow-btn" href="${FB_URL}" target="_blank" rel="noopener noreferrer">👍 Facebook পেজ Follow করুন ও আনলক করুন</a><div id="fbWaitMsg" class="fb-wait-msg"></div><button id="fbAdmSkip" type="button" style="display:none;margin-top:8px;background:none;border:none;color:#94a3b8;text-decoration:underline;font-size:12px;cursor:pointer;">Admin Test: Skip Follow</button></div><div id="spWheelArea" style="display:none;"><div class="spin-badge-row" id="spRemBadge">🎯 সুযোগ বাকি: ২টির মধ্যে ২টি</div><div class="spin-mid-win" id="spMidWin" style="display:none;"></div><div class="wheel-stage"><div class="wheel-wrap"><div class="wheel-pointer"></div><canvas id="spinCanvas" width="540" height="540"></canvas></div><div class="wheel-stand"></div></div><div class="spin-inputs"><input type="text" id="spName" name="cust_spin_n" autocomplete="off" placeholder="আপনার নাম লিখুন *" /><input type="tel" id="spPhone" name="cust_spin_p" autocomplete="off" placeholder="মোবাইল নম্বর (017XXXXXXXX) *" /></div><button class="spin-go-btn" id="spGoBtn" type="button">🎡 চাকা ঘোরান (Spin Now)</button><div class="spin-msg" id="spMsg"></div></div><div id="spWinArea" style="display:none;"></div><button id="admTestResetBtn" type="button" style="display:none;margin-top:10px;background:#334155;color:#fde047;border:1px solid #facc15;border-radius:6px;padding:6px 12px;font-size:12px;font-weight:bold;cursor:pointer;">🧪 Admin: আমার টেস্ট রিসেট করুন</button><div class="spin-foot">EVERY SPIN IS A CHANCE TO WIN!<br>THANK YOU FOR SHOPPING WITH US ❤️</div></div>`;
   document.body.appendChild(mod);
 
   const g = (id) => document.getElementById(id);
   const spClose = g("spClose"), spCanvas = g("spinCanvas"), spName = g("spName"), spPhone = g("spPhone"), spGoBtn = g("spGoBtn"), spMsg = g("spMsg");
   const fbLockArea = g("fbLockArea"), fbFollowBtn = g("fbFollowBtn"), fbWaitMsg = g("fbWaitMsg"), fbAdmSkip = g("fbAdmSkip");
-  const spWheelArea = g("spWheelArea"), spWinArea = g("spWinArea"), spRemBadge = g("spRemBadge"), spMidWin = g("spMidWin");
+  const spWheelArea = g("spWheelArea"), spWinArea = g("spWinArea"), spRemBadge = g("spRemBadge"), spMidWin = g("spMidWin"), admTestResetBtn = g("admTestResetBtn");
 
   function draw(a) {
-    const ctx = spCanvas.getContext("2d"), cx = 270, r = 236, rimR = 266, n = P.length, arc = (2 * Math.PI) / n;
+    const ctx = spCanvas.getContext("2d"), cx = 270, r = 236, n = P.length, arc = (2 * Math.PI) / n;
     ctx.clearRect(0, 0, 540, 540);
-    const rimGrad = ctx.createLinearGradient(0, 0, 540, 540);
-    rimGrad.addColorStop(0, "#fef08a"); rimGrad.addColorStop(0.35, "#d97706"); rimGrad.addColorStop(0.7, "#78350f"); rimGrad.addColorStop(1, "#facc15");
-    ctx.beginPath(); ctx.arc(cx, cx, rimR, 0, 2 * Math.PI); ctx.fillStyle = rimGrad; ctx.fill();
+    const rgRim = ctx.createLinearGradient(0, 0, 540, 540);
+    rgRim.addColorStop(0, "#fef08a"); rgRim.addColorStop(0.5, "#d97706"); rgRim.addColorStop(1, "#facc15");
+    ctx.beginPath(); ctx.arc(cx, cx, 266, 0, 2 * Math.PI); ctx.fillStyle = rgRim; ctx.fill();
     ctx.beginPath(); ctx.arc(cx, cx, r + 6, 0, 2 * Math.PI); ctx.fillStyle = "#090d16"; ctx.fill();
 
     for (let i = 0; i < n; i++) {
       const s = a + i * arc, rg = ctx.createRadialGradient(cx, cx, 20, cx, cx, r);
       rg.addColorStop(0, P[i].c2); rg.addColorStop(0.55, P[i].c1); rg.addColorStop(1, P[i].c2);
       ctx.beginPath(); ctx.moveTo(cx, cx); ctx.arc(cx, cx, r, s, s + arc); ctx.closePath();
-      ctx.fillStyle = rg; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = "#fef3c7"; ctx.stroke();
-      ctx.save(); ctx.translate(cx, cx); ctx.rotate(s + arc / 2); ctx.textAlign = "right"; ctx.fillStyle = "#fff"; ctx.font = "bold 21px Arial";
-      ctx.shadowColor = "rgba(0,0,0,0.75)"; ctx.shadowBlur = 5; ctx.shadowOffsetY = 2;
+      ctx.fillStyle = rg; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = "#fef3c7"; ctx.stroke();
+      ctx.save(); ctx.translate(cx, cx); ctx.rotate(s + arc / 2); ctx.textAlign = "right"; ctx.fillStyle = "#fff"; ctx.font = "bold 19px Arial";
+      ctx.shadowColor = "rgba(0,0,0,0.8)"; ctx.shadowBlur = 4; ctx.shadowOffsetY = 2;
       const t = (i === 0 && cfg.free_prize && cfg.free_prize !== "Free Earphone") ? cfg.free_prize : P[i].s;
-      ctx.fillText(t.slice(0, 14), r - 18, 7); ctx.restore();
+      ctx.fillText(t.slice(0, 12), r - 16, 6); ctx.restore();
     }
     ctx.save(); ctx.beginPath(); ctx.arc(cx, cx, r, 0, 2 * Math.PI); ctx.clip();
     const gl = ctx.createRadialGradient(cx - 80, cx - 85, 10, cx - 50, cx - 60, r);
-    gl.addColorStop(0, "rgba(255,255,255,0.26)"); gl.addColorStop(0.6, "rgba(255,255,255,0.05)"); gl.addColorStop(1, "rgba(0,0,0,0.25)");
+    gl.addColorStop(0, "rgba(255,255,255,0.24)"); gl.addColorStop(1, "rgba(0,0,0,0.22)");
     ctx.fillStyle = gl; ctx.fillRect(0, 0, 540, 540); ctx.restore();
 
     for (let k = 0; k < 18; k++) {
       const la = (k * 2 * Math.PI) / 18, lx = cx + Math.cos(la) * 252, ly = cx + Math.sin(la) * 252, on = (k + ledTick) % 2 === 0;
       ctx.save(); ctx.beginPath(); ctx.arc(lx, ly, on ? 7 : 5, 0, 2 * Math.PI);
-      ctx.fillStyle = on ? "#fef08a" : "#38bdf8"; ctx.shadowColor = on ? "#facc15" : "#0088ff"; ctx.shadowBlur = on ? 12 : 6; ctx.fill(); ctx.restore();
+      ctx.fillStyle = on ? "#fef08a" : "#38bdf8"; ctx.shadowColor = on ? "#facc15" : "#0088ff"; ctx.shadowBlur = 10; ctx.fill(); ctx.restore();
     }
-    const hub = ctx.createRadialGradient(cx - 12, cx - 12, 4, cx, cx, 42);
+    const hub = ctx.createRadialGradient(cx - 10, cx - 10, 4, cx, cx, 40);
     hub.addColorStop(0, "#fef9c3"); hub.addColorStop(0.5, "#eab308"); hub.addColorStop(1, "#78350f");
-    ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.7)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
-    ctx.beginPath(); ctx.arc(cx, cx, 40, 0, 2 * Math.PI); ctx.fillStyle = hub; ctx.fill(); ctx.restore();
+    ctx.beginPath(); ctx.arc(cx, cx, 38, 0, 2 * Math.PI); ctx.fillStyle = hub; ctx.fill();
     ctx.lineWidth = 3; ctx.strokeStyle = "#fff"; ctx.stroke();
-    ctx.fillStyle = "#111"; ctx.font = "bold 20px Arial"; ctx.textAlign = "center"; ctx.fillText("AG", cx, cx + 7);
+    ctx.fillStyle = "#111"; ctx.font = "bold 19px Arial"; ctx.textAlign = "center"; ctx.fillText("AG", cx, cx + 6);
   }
   setInterval(() => { if (mod.classList.contains("open")) { ledTick++; draw(ang); } }, 550);
 
@@ -94,7 +98,7 @@
             const im = document.createElement("img"); im.src = w.photo_url || "https://placehold.co/60x60?text=Win"; im.alt = w.winner_name;
             const tx = document.createElement("span"), b = document.createElement("b");
             b.textContent = w.winner_name + " (***" + (w.phone_last4 || "") + ")";
-            tx.append(b, document.createTextNode(" জিতেছেন " + w.prize_name)); c.append(im, tx); wTrk.appendChild(c);
+            tx.append(b, document.createTextNode(" • " + w.prize_name)); c.append(im, tx); wTrk.appendChild(c);
           });
           wBar.style.display = "block";
         } else wBar.style.display = "none";
@@ -116,17 +120,11 @@
     });
   }
 
-  function pickIdx() {
-    let r = Math.random() * P.reduce((a, b) => a + b.w, 0);
-    for (let i = 0; i < P.length; i++) { if (r < P[i].w) return i; r -= P[i].w; }
-    return 4;
-  }
-
-  function showWin(name, phone, prizeSummary, code, savedPhoto) {
+  function showWin(name, phone, prize, code, savedPhoto) {
     fbLockArea.style.display = "none"; spWheelArea.style.display = "none"; spWinArea.style.display = "block";
-    const waText = encodeURIComponent("আসসালামুআলাইকুম! আমি ADIB GADGET GALLERY-2 এর ২টি Spin-এ জিতেছি!\n🎁 প্রাইজ: " + prizeSummary + "\n🔑 কোড: " + code + "\n👤 নাম: " + name + "\n📱 নম্বর: " + phone + "\n📸 ছবি ওয়েবসাইটে সাবমিট করেছি। কবে এসে প্রাইজ নিব:");
-    spWinArea.innerHTML = `<div class="win-box"><div style="font-size:17px;font-weight:bold;">🎉 অভিনন্দন! আপনার ২টি স্পিন সম্পন্ন হয়েছে:</div><div class="win-prize" id="wPr"></div><div class="win-code" id="wCd"></div><div class="win-up-box" id="winUpBox"><label>📸 আপনার নিজের বা অন্য ১টি ছবি আপলোড করুন * (বাধ্যতামূলক):</label><img id="winPrevImg" class="win-prev-img" alt="Preview" /><input type="file" id="winPhotoInput" accept="image/*" /><button class="win-sub-btn" id="winSubBtn" type="button">📤 ছবি সাবমিট ও কনফার্ম করুন</button><div id="winUpMsg" style="font-size:12px;margin-top:6px;color:#fca5a5;font-weight:bold;">⚠️ ছবি সাবমিট না করলে WhatsApp-এ মেসেজ বা বিজয়ী লিস্টে নাম যাবে না।</div></div><a id="winWaBtn" class="win-wa-btn locked" target="_blank" rel="noopener noreferrer">🔒 আগে ছবি সাবমিট করুন, তারপর WhatsApp-এ মেসেজ দিন</a></div>`;
-    g("wPr").textContent = prizeSummary; g("wCd").textContent = "কোড: " + code;
+    const waText = encodeURIComponent("আসসালামুআলাইকুম! আমি ADIB GADGET GALLERY-2 এর Spin & Win-এ জিতেছি!\n🎁 প্রাইজ: " + prize + "\n🔑 কোড: " + code + "\n👤 নাম: " + name + "\n📱 নম্বর: " + phone + "\n📸 ছবি ওয়েবসাইটে সাবমিট করেছি। কবে এসে প্রাইজ নিব:");
+    spWinArea.innerHTML = `<div class="win-box"><div style="font-size:17px;font-weight:bold;">🎉 অভিনন্দন! আপনি জিতে গেছেন:</div><div class="win-prize" id="wPr"></div><div class="win-code" id="wCd"></div><div class="win-up-box"><label>📸 আপনার নিজের বা অন্য ১টি ছবি আপলোড করুন * (বাধ্যতামূলক):</label><img id="winPrevImg" class="win-prev-img" alt="Preview" /><input type="file" id="winPhotoInput" accept="image/*" /><button class="win-sub-btn" id="winSubBtn" type="button">📤 ছবি সাবমিট ও কনফার্ম করুন</button><div id="winUpMsg" style="font-size:12px;margin-top:6px;color:#fca5a5;font-weight:bold;">⚠️ ছবি সাবমিট না করলে WhatsApp-এ মেসেজ বা বিজয়ী লিস্টে নাম যাবে না।</div></div><a id="winWaBtn" class="win-wa-btn locked" target="_blank" rel="noopener noreferrer">🔒 আগে ছবি সাবমিট করুন, তারপর WhatsApp-এ মেসেজ দিন</a></div>`;
+    g("wPr").textContent = prize; g("wCd").textContent = "কোড: " + code;
 
     const pi = g("winPhotoInput"), pv = g("winPrevImg"), sb = g("winSubBtn"), um = g("winUpMsg"), wb = g("winWaBtn");
     if (savedPhoto) {
@@ -149,10 +147,8 @@
         const pUrl = SUPABASE_URL + "/storage/v1/object/public/winner-photos/" + fn;
         const cr = await fetch(SUPABASE_URL + "/rest/v1/rpc/confirm_winner_photo", { method: "POST", headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: JSON.stringify({ p_code: code, p_phone: phone, p_photo_url: pUrl }) });
         if (!cr.ok) throw new Error("Save failed");
-        if (!ses) {
-          const rnd = cfg.spin_round || 1;
-          try { localStorage.setItem("adib_sp_done_r" + rnd, JSON.stringify({ name, phone, prizeSummary, code, photo: pUrl })); } catch (e) {}
-        }
+        const rnd = cfg.spin_round || 1;
+        try { localStorage.setItem("adib_sp_done_r" + rnd, JSON.stringify({ name, phone, prize, code, photo: pUrl })); } catch (e) {}
         sb.textContent = "✅ ছবি কনফার্ম হয়েছে!"; um.style.color = "#4ade80"; um.textContent = "✅ ছবি ও নাম ওয়েবসাইটে প্রকাশ হয়েছে! এখন WhatsApp-এ মেসেজ দিন।";
         wb.classList.remove("locked"); wb.href = "https://wa.me/" + SHOP_WHATSAPP + "?text=" + waText; wb.textContent = "💬 WhatsApp-এ মেসেজ দিয়ে কবে আসবেন জানান";
         await loadAll();
@@ -162,45 +158,40 @@
   }
 
   function openWheelStage() {
-    fbLockArea.style.display = "none";
-    spWinArea.style.display = "none";
-    spWheelArea.style.display = "block";
-    spMsg.textContent = "";
+    fbLockArea.style.display = "none"; spWinArea.style.display = "none"; spWheelArea.style.display = "block"; spMsg.textContent = "";
     const rnd = cfg.spin_round || 1;
-
-    if (ses) {
-      admStep = 0; admP1 = null;
-      spName.value = ""; spPhone.value = ""; spName.disabled = false; spPhone.disabled = false;
-      spRemBadge.textContent = "🎯 সুযোগ বাকি: ২টির মধ্যে ২টি (Admin Test)";
-      spMidWin.style.display = "none";
-      spGoBtn.textContent = "🎡 ১ম স্পিন ঘোরান (Spin 1/2)";
-      draw(ang); return;
-    }
+    admTestResetBtn.style.display = ses ? "inline-block" : "none";
 
     const doneRaw = localStorage.getItem("adib_sp_done_r" + rnd);
     if (doneRaw) {
-      try {
-        const d = JSON.parse(doneRaw);
-        showWin(d.name, d.phone, d.prizeSummary, d.code, d.photo || "");
-        return;
-      } catch (e) {}
+      try { const d = JSON.parse(doneRaw); showWin(d.name, d.phone, d.prize, d.code, d.photo || ""); return; } catch (e) {}
+    }
+
+    const used = parseInt(localStorage.getItem("adib_sp_cnt_r" + rnd) || "0", 10);
+    if (used >= 2) {
+      spName.disabled = true; spPhone.disabled = true; spGoBtn.disabled = true;
+      spRemBadge.textContent = "🎯 সুযোগ বাকি: ০টি (২/২ শেষ)";
+      spMidWin.style.display = "none";
+      spGoBtn.textContent = "সুযোগ শেষ (0/2)";
+      spMsg.textContent = "❌ আপনার এই অফারের ২টি সুযোগই শেষ হয়েছে!";
+      draw(ang); return;
     }
 
     const p1Raw = localStorage.getItem("adib_sp_p1_r" + rnd);
-    if (p1Raw) {
+    if (used === 1 && p1Raw) {
       try {
         const p1 = JSON.parse(p1Raw);
         spName.value = p1.name; spPhone.value = p1.phone;
-        spName.disabled = true; spPhone.disabled = true;
+        spName.disabled = true; spPhone.disabled = true; spGoBtn.disabled = false;
         spRemBadge.textContent = "🎯 সুযোগ বাকি: ২টির মধ্যে ১টি";
         spMidWin.style.display = "block";
-        spMidWin.textContent = "🎉 ১ম স্পিনে পেয়েছেন: " + p1.prize1 + " — এবার ২য় স্পিন দিন!";
-        spGoBtn.textContent = "🎡 ২য় স্পিন ঘোরান (Spin 2/2)";
+        spMidWin.textContent = "😅 ১ম স্পিনে হয়নি (TRY AGAIN) — আপনার আরও ১টি শেষ সুযোগ আছে!";
+        spGoBtn.textContent = "🎡 ২য় ও শেষ স্পিন ঘোরান (Spin 2/2)";
         draw(ang); return;
       } catch (e) {}
     }
 
-    spName.value = ""; spPhone.value = ""; spName.disabled = false; spPhone.disabled = false;
+    spName.value = ""; spPhone.value = ""; spName.disabled = false; spPhone.disabled = false; spGoBtn.disabled = false;
     spRemBadge.textContent = "🎯 সুযোগ বাকি: ২টির মধ্যে ২টি";
     spMidWin.style.display = "none";
     spGoBtn.textContent = "🎡 ১ম স্পিন ঘোরান (Spin 1/2)";
@@ -209,31 +200,40 @@
 
   let fbWait = false;
   function unlockFb() {
-    if (!fbWait) return;
-    fbWait = false;
+    if (!fbWait) return; fbWait = false;
     localStorage.setItem("adib_fb_followed", "1");
     fbWaitMsg.textContent = "✅ ধন্যবাদ! স্পিন আনলক হয়েছে...";
     setTimeout(openWheelStage, 500);
   }
-
-  fbFollowBtn.addEventListener("click", () => {
-    fbWait = true;
-    fbWaitMsg.textContent = "⏳ পেজে Follow করে এখানে ফিরে আসুন—স্পিন অটোমেটিক খুলে যাবে...";
-    setTimeout(unlockFb, 5000);
-  });
+  fbFollowBtn.addEventListener("click", () => { fbWait = true; fbWaitMsg.textContent = "⏳ পেজে Follow করে এখানে ফিরে আসুন—অটোমেটিক খুলবে..."; setTimeout(unlockFb, 5000); });
   window.addEventListener("focus", () => { if (fbWait) setTimeout(unlockFb, 800); });
   document.addEventListener("visibilitychange", () => { if (fbWait && document.visibilityState === "visible") setTimeout(unlockFb, 800); });
   fbAdmSkip.addEventListener("click", () => { fbWait = true; unlockFb(); });
 
+  admTestResetBtn.addEventListener("click", async () => {
+    if (!ses) return;
+    const rnd = cfg.spin_round || 1, ph = spPhone.value.trim().replace(/\s+/g, "");
+    localStorage.removeItem("adib_sp_cnt_r" + rnd);
+    localStorage.removeItem("adib_sp_p1_r" + rnd);
+    localStorage.removeItem("adib_sp_done_r" + rnd);
+    localStorage.removeItem("adib_fb_followed");
+    if (/^01[0-9]{9}$/.test(ph) && typeof getSupabase === "function" && getSupabase()) {
+      await getSupabase().from("spin_winners").delete().eq("phone", ph).eq("spin_round", rnd);
+      await loadAll();
+      if (window._sp && window._sp.refreshAdm) window._sp.refreshAdm();
+    }
+    openWheelStage();
+  });
+
   fBtn.addEventListener("click", () => {
     const rnd = cfg.spin_round || 1;
-    const doneRaw = !ses ? localStorage.getItem("adib_sp_done_r" + rnd) : null;
-    if (doneRaw || localStorage.getItem("adib_fb_followed") === "1") {
+    if (localStorage.getItem("adib_sp_done_r" + rnd) || localStorage.getItem("adib_fb_followed") === "1") {
       openWheelStage();
     } else {
       spWheelArea.style.display = "none"; spWinArea.style.display = "none";
       fbLockArea.style.display = "block"; fbWaitMsg.textContent = "";
       fbAdmSkip.style.display = ses ? "inline-block" : "none";
+      admTestResetBtn.style.display = ses ? "inline-block" : "none";
     }
     mod.classList.add("open");
   });
@@ -251,27 +251,21 @@
     const name = spName.value.trim(), phone = spPhone.value.trim().replace(/\s+/g, "");
     if (!name || !/^01[0-9]{9}$/.test(phone)) { spMsg.textContent = "❌ সঠিক নাম ও ১১ ডিজিটের মোবাইল নম্বর দিন।"; return; }
 
-    let loc = isAdm ? admStep : parseInt(localStorage.getItem("adib_sp_cnt_r" + rnd) || "0", 10);
-    if (!isAdm && loc >= 2) { spMsg.textContent = "❌ এই মোবাইল থেকে ২ বার সুযোগ শেষ!"; return; }
-
     spGoBtn.disabled = true;
     const tok = (ses && ses.access_token) ? ses.access_token : SUPABASE_PUBLISHABLE_KEY;
     const hdr = { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: "Bearer " + tok, "Content-Type": "application/json" };
 
-    if (!isAdm && loc === 0) {
-      try {
-        const chk = await fetch(SUPABASE_URL + "/rest/v1/rpc/check_phone_spins", { method: "POST", headers: hdr, body: JSON.stringify({ p_phone: phone }) });
-        if (chk.ok) {
-          const cnt = await chk.json();
-          if (typeof cnt === "number" && cnt >= 2) { spMsg.textContent = "❌ এই নম্বরে ২ বার স্পিন করা হয়ে গেছে! নতুন অফারে আবার পাবেন।"; spGoBtn.disabled = false; return; }
-          if (typeof cnt === "number" && cnt === 1) loc = 1;
-        }
-      } catch (e) {}
-    }
+    let turn;
+    try {
+      const res = await fetch(SUPABASE_URL + "/rest/v1/rpc/play_spin_turn", { method: "POST", headers: hdr, body: JSON.stringify({ p_name: name, p_phone: phone }) });
+      if (!res.ok) throw new Error("Server error");
+      turn = await res.json();
+    } catch (e) { spMsg.textContent = "❌ নেটওয়ার্ক সমস্যা, আবার চেষ্টা করুন!"; spGoBtn.disabled = false; return; }
 
-    const wi = pickIdx();
-    const prize = (wi === 0 && cfg.free_prize && cfg.free_prize !== "Free Earphone") ? cfg.free_prize : P[wi].l;
-    const code = "ADIB-" + Math.floor(1000 + Math.random() * 9000);
+    if (turn.status === "already_won") { spMsg.textContent = "❌ আপনি ইতিমধ্যে জিতে গেছেন! আর স্পিন দিতে পারবেন না।"; spGoBtn.disabled = false; return; }
+    if (turn.status === "limit") { spMsg.textContent = "❌ এই নম্বরের ২টি সুযোগই শেষ! নতুন অফারে আবার পাবেন।"; spGoBtn.disabled = false; return; }
+
+    const wi = turn.slice;
     busy = true;
     const arc = (2 * Math.PI) / P.length, dMod = ((-0.5 * Math.PI - (wi + 0.5) * arc) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI), cMod = ((ang % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
     let del = dMod - cMod; if (del <= 0) del += 2 * Math.PI;
@@ -284,34 +278,31 @@
       draw(ang);
       if (t < 1) { requestAnimationFrame(anim); return; }
 
-      busy = false; spGoBtn.disabled = false;
-      const nextUsed = loc + 1;
+      busy = false;
+      localStorage.setItem("adib_sp_cnt_r" + rnd, String(turn.used));
 
-      if (nextUsed === 1) {
-        if (isAdm) { admStep = 1; admP1 = prize; }
-        else {
-          localStorage.setItem("adib_sp_cnt_r" + rnd, "1");
-          localStorage.setItem("adib_sp_p1_r" + rnd, JSON.stringify({ name, phone, prize1: prize, code1: code }));
-        }
-        fetch(SUPABASE_URL + "/rest/v1/rpc/submit_spin_result", { method: "POST", headers: hdr, body: JSON.stringify({ p_name: name, p_phone: phone, p_prize: prize, p_code: code, p_is_win: true }) }).catch(() => {});
+      if (turn.is_win) {
+        localStorage.removeItem("adib_sp_p1_r" + rnd);
+        try { localStorage.setItem("adib_sp_done_r" + rnd, JSON.stringify({ name, phone, prize: turn.prize, code: turn.code, photo: "" })); } catch (e) {}
+        showWin(name, phone, turn.prize, turn.code, "");
+        if (window._sp && window._sp.refreshAdm) window._sp.refreshAdm();
+      } else if (turn.used < 2) {
+        spGoBtn.disabled = false;
+        localStorage.setItem("adib_sp_p1_r" + rnd, JSON.stringify({ name, phone }));
         spName.disabled = true; spPhone.disabled = true;
         spRemBadge.textContent = "🎯 সুযোগ বাকি: ২টির মধ্যে ১টি";
         spMidWin.style.display = "block";
-        spMidWin.textContent = "🎉 ১ম স্পিনে পেয়েছেন: " + prize + " — এবার ২য় স্পিন দিন!";
-        spGoBtn.textContent = "🎡 ২য় স্পিন ঘোরান (Spin 2/2)";
+        spMidWin.textContent = "😅 এবার হলো না (TRY AGAIN)! আপনার আরও ১টি শেষ সুযোগ আছে—আবার ঘোরান!";
+        spGoBtn.textContent = "🎡 ২য় ও শেষ স্পিন ঘোরান (Spin 2/2)";
+        if (window._sp && window._sp.refreshAdm) window._sp.refreshAdm();
       } else {
-        let p1 = isAdm ? admP1 : null;
-        if (!isAdm) {
-          try { const r1 = JSON.parse(localStorage.getItem("adib_sp_p1_r" + rnd) || "null"); if (r1) p1 = r1.prize1; } catch (e) {}
-          localStorage.setItem("adib_sp_cnt_r" + rnd, "2");
-          localStorage.removeItem("adib_sp_p1_r" + rnd);
-        }
-        const summary = p1 ? ("১) " + p1 + " + ২) " + prize) : prize;
-        if (!isAdm) {
-          try { localStorage.setItem("adib_sp_done_r" + rnd, JSON.stringify({ name, phone, prizeSummary: summary, code, photo: "" })); } catch (e) {}
-        }
-        fetch(SUPABASE_URL + "/rest/v1/rpc/submit_spin_result", { method: "POST", headers: hdr, body: JSON.stringify({ p_name: name, p_phone: phone, p_prize: summary, p_code: code, p_is_win: true }) })
-          .then(() => showWin(name, phone, summary, code, "")).catch(() => showWin(name, phone, summary, code, ""));
+        spName.disabled = true; spPhone.disabled = true; spGoBtn.disabled = true;
+        localStorage.removeItem("adib_sp_p1_r" + rnd);
+        spRemBadge.textContent = "🎯 সুযোগ বাকি: ০টি (২/২ শেষ)";
+        spMidWin.style.display = "none";
+        spGoBtn.textContent = "সুযোগ শেষ (0/2)";
+        spMsg.textContent = "😅 দুঃখিত! ২টি সুযোগেই জিততে পারেননি। পরের অফারে আবার চেষ্টা করবেন!";
+        if (window._sp && window._sp.refreshAdm) window._sp.refreshAdm();
       }
     }
     requestAnimationFrame(anim);
