@@ -1,18 +1,14 @@
 (function () {
   const P = [
-    { l: "🎁 MEGA GIFT", s: "MEGA GIFT", c: "#dc2626", w: 1 },
-    { l: "💰 20% DISCOUNT", s: "20% OFF", c: "#0088ff", w: 7 },
-    { l: "🎉 BUY 1 GET 1 FREE", s: "BUY 1 GET 1", c: "#7c3aed", w: 2 },
-    { l: "⭐ LUCKY CUSTOMER", s: "LUCKY", c: "#059669", w: 25 },
-    { l: "🪙 50 TAKA OFF", s: "50 TK OFF", c: "#d97706", w: 45 },
-    { l: "🎁 SURPRISE GIFT", s: "SURPRISE", c: "#0284c7", w: 20 }
+    { l: "🎁 MEGA GIFT", s: "MEGA GIFT", c1: "#f87171", c2: "#991b1b", w: 1 },
+    { l: "💰 20% DISCOUNT", s: "20% OFF", c1: "#38bdf8", c2: "#1d4ed8", w: 7 },
+    { l: "🎉 BUY 1 GET 1 FREE", s: "BUY 1 GET 1", c1: "#a78bfa", c2: "#5b21b6", w: 2 },
+    { l: "⭐ LUCKY CUSTOMER", s: "LUCKY", c1: "#34d399", c2: "#065f46", w: 25 },
+    { l: "🪙 50 TAKA OFF", s: "50 TK OFF", c1: "#fbbf24", c2: "#b45309", w: 45 },
+    { l: "🎁 SURPRISE GIFT", s: "SURPRISE", c1: "#22d3ee", c2: "#0e7490", w: 20 }
   ];
   let cfg = { mode: "trial", start_hour: 9, end_hour: 22, free_prize: "🎁 MEGA GIFT" };
-  let ses = null, busy = false, ang = 0;
-
-  const st = document.createElement("style");
-  st.textContent = `.winner-bar{max-width:900px;margin:0 auto 10px;background:linear-gradient(90deg,#1e1b4b,#312e81,#1e1b4b);color:#fef3c7;border:1px solid #f59e0b;border-radius:8px;padding:7px 8px;overflow:hidden;white-space:nowrap;display:none}.winner-head-lbl{font-size:11px;color:#fbbf24;font-weight:bold;margin-bottom:4px;text-align:left}.winner-track{display:inline-flex;align-items:center;gap:12px;padding-left:100%;animation:winSlide 22s linear infinite}.winner-bar:hover .winner-track{animation-play-state:paused}@keyframes winSlide{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}.win-chip{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,0.12);border:1px solid rgba(250,204,21,0.45);border-radius:24px;padding:3px 10px 3px 4px;font-size:12px;color:#fff}.win-chip img{width:28px;height:28px;border-radius:50%;object-fit:cover;border:1.5px solid #facc15;background:#111}.win-chip b{color:#fde047}.spin-float-btn{position:fixed;right:12px;bottom:24px;z-index:950;background:linear-gradient(135deg,#0066cc,#00aaff);color:#fff;border:2px solid #fff;border-radius:30px;padding:9px 15px;font-size:14px;font-weight:bold;display:none;align-items:center;gap:7px;box-shadow:0 4px 16px rgba(0,136,255,0.45);cursor:pointer;animation:spinPulse 2s infinite}@keyframes spinPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}.spin-icon-rot{display:inline-block;font-size:19px;animation:slowSpin 5s linear infinite}@keyframes slowSpin{to{transform:rotate(360deg)}}.spin-trial-tag{background:#f59e0b;color:#111;font-size:10px;padding:2px 5px;border-radius:8px;margin-left:2px}.spin-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.84);z-index:10005;display:none;align-items:center;justify-content:center;padding:12px}.spin-modal-bg.open{display:flex}.spin-card{background:#0b1324;color:#fff;width:100%;max-width:420px;max-height:92vh;overflow-y:auto;border-radius:12px;border:2px solid #0088ff;padding:16px;text-align:center;position:relative}.spin-close{position:absolute;top:10px;right:10px;background:rgba(255,255,255,0.15);color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:50%;width:32px;height:32px;font-size:16px;cursor:pointer}.spin-head{font-size:20px;font-weight:bold;color:#38bdf8}.spin-brand{font-size:13px;font-weight:bold;color:#fff}.spin-sub{font-size:11px;color:#fbbf24;margin:3px 0 10px;font-weight:bold}.spin-rule{background:rgba(255,255,255,0.08);border:1px solid rgba(56,189,248,0.35);border-radius:6px;padding:8px 10px;font-size:12px;line-height:1.45;color:#e0f2fe;margin-bottom:10px;text-align:left}.wheel-wrap{position:relative;width:260px;height:260px;margin:8px auto 12px}.wheel-pointer{position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:24px solid #facc15;z-index:5}#spinCanvas{width:260px;height:260px;border-radius:50%;border:4px solid #38bdf8}.spin-inputs input{width:100%;padding:10px 12px;margin-bottom:8px;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:15px}.spin-go-btn{width:100%;background:linear-gradient(90deg,#f59e0b,#eab308);color:#111;border:none;border-radius:8px;padding:12px;font-size:16px;font-weight:bold;cursor:pointer}.spin-go-btn:disabled{opacity:0.6}.spin-msg{font-size:13px;color:#fca5a5;margin-top:8px;font-weight:bold}.spin-foot{font-size:11px;color:#cbd5e1;margin-top:12px;border-top:1px solid rgba(255,255,255,0.12);padding-top:8px}.win-box{background:#0f172a;border:2px solid #22c55e;border-radius:10px;padding:14px;margin-top:8px}.win-prize{font-size:20px;font-weight:bold;color:#facc15;margin:5px 0}.win-code{display:inline-block;background:#1e293b;border:1px dashed #38bdf8;color:#38bdf8;padding:4px 12px;border-radius:6px;font-size:14px;font-weight:bold}.win-up-box{background:rgba(255,255,255,0.07);border:1px solid #38bdf8;border-radius:8px;padding:10px;margin:10px 0;text-align:left}.win-up-box label{display:block;font-size:12px;font-weight:bold;color:#bae6fd;margin-bottom:6px}.win-up-box input{width:100%;color:#fff;font-size:13px;margin-bottom:8px}.win-prev-img{width:70px;height:70px;border-radius:50%;object-fit:cover;border:2px solid #facc15;display:none;margin:6px auto}.win-sub-btn{width:100%;background:#0088ff;color:#fff;border:none;border-radius:6px;padding:10px;font-size:14px;font-weight:bold;cursor:pointer}.win-wa-btn{display:block;width:100%;background:#16a34a;color:#fff;text-decoration:none;padding:12px;border-radius:8px;font-size:15px;font-weight:bold;margin-top:8px}.win-wa-btn.locked{background:#475569;color:#cbd5e1;pointer-events:none;opacity:0.65}.spin-mode-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.spin-mode-btn{flex:1;min-width:85px;padding:9px 6px;border:1px solid #ccc;border-radius:6px;background:#f3f4f6;color:#222;font-size:12px;font-weight:bold;cursor:pointer}.spin-mode-btn.act-public{background:#16a34a;color:#fff}.spin-mode-btn.act-trial{background:#f59e0b;color:#111}.spin-mode-btn.act-off{background:#dc2626;color:#fff}.spin-admin-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #eee;font-size:13px;text-align:left}`;
-  document.head.appendChild(st);
+  let ses = null, busy = false, ang = 0, ledTick = 0;
 
   const wBar = document.createElement("div"); wBar.className = "winner-bar";
   const wLbl = document.createElement("div"); wLbl.className = "winner-head-lbl"; wLbl.textContent = "🏆 আজকের স্পিন বিজয়ী তালিকা (Spin Winners):";
@@ -24,27 +20,74 @@
   document.body.appendChild(fBtn);
 
   const mod = document.createElement("div"); mod.className = "spin-modal-bg";
-  mod.innerHTML = `<div class="spin-card"><button class="spin-close" id="spClose" type="button">✕</button><div class="spin-head">🎡 SPIN &amp; WIN</div><div class="spin-brand">ADIB GADGET GALLERY - 2</div><div class="spin-sub">SPIN THE WHEEL • WIN AMAZING REWARDS!</div><div class="spin-rule">📌 <strong>নিয়ম:</strong> ১টি মোবাইল/নম্বর থেকে <strong>সর্বোচ্চ ২ বার</strong> সুযোগ পাবেন—এর বেশি না!<br>📸 জিতলে আপনার <strong>নিজের বা অন্য ১টি ছবি</strong> আপলোড বাধ্যতামূলক, নাহলে WhatsApp মেসেজ বা বিজয়ী লিস্টে নাম যাবে না।</div><div id="spWheelArea"><div class="wheel-wrap"><div class="wheel-pointer"></div><canvas id="spinCanvas" width="540" height="540"></canvas></div><div class="spin-inputs"><input type="text" id="spName" name="cust_spin_n" autocomplete="off" placeholder="আপনার নাম লিখুন *" /><input type="tel" id="spPhone" name="cust_spin_p" autocomplete="off" placeholder="মোবাইল নম্বর (017XXXXXXXX) *" /></div><button class="spin-go-btn" id="spGoBtn" type="button">🎡 চাকা ঘোরান (Spin Now)</button><div class="spin-msg" id="spMsg"></div></div><div id="spWinArea" style="display:none;"></div><div class="spin-foot">EVERY SPIN IS A CHANCE TO WIN!<br>THANK YOU FOR SHOPPING WITH US ❤️</div></div>`;
+  mod.innerHTML = `<div class="spin-card"><button class="spin-close" id="spClose" type="button">✕</button><div class="spin-head">🎡 SPIN &amp; WIN</div><div class="spin-brand">ADIB GADGET GALLERY - 2</div><div class="spin-sub">SPIN THE WHEEL • WIN AMAZING REWARDS!</div><div class="spin-rule">📌 <strong>নিয়ম:</strong> ১টি মোবাইল/নম্বর থেকে <strong>সর্বোচ্চ ২ বার</strong> সুযোগ পাবেন—এর বেশি না!<br>📸 জিতলে আপনার <strong>নিজের বা অন্য ১টি ছবি</strong> আপলোড বাধ্যতামূলক, নাহলে WhatsApp মেসেজ বা বিজয়ী লিস্টে নাম যাবে না।</div><div id="spWheelArea"><div class="wheel-stage"><div class="wheel-wrap"><div class="wheel-pointer"></div><canvas id="spinCanvas" width="540" height="540"></canvas></div><div class="wheel-stand"></div></div><div class="spin-inputs"><input type="text" id="spName" name="cust_spin_n" autocomplete="off" placeholder="আপনার নাম লিখুন *" /><input type="tel" id="spPhone" name="cust_spin_p" autocomplete="off" placeholder="মোবাইল নম্বর (017XXXXXXXX) *" /></div><button class="spin-go-btn" id="spGoBtn" type="button">🎡 চাকা ঘোরান (Spin Now)</button><div class="spin-msg" id="spMsg"></div></div><div id="spWinArea" style="display:none;"></div><div class="spin-foot">EVERY SPIN IS A CHANCE TO WIN!<br>THANK YOU FOR SHOPPING WITH US ❤️</div></div>`;
   document.body.appendChild(mod);
 
   const g = (id) => document.getElementById(id);
   const spClose = g("spClose"), spCanvas = g("spinCanvas"), spName = g("spName"), spPhone = g("spPhone"), spGoBtn = g("spGoBtn"), spMsg = g("spMsg"), spWheelArea = g("spWheelArea"), spWinArea = g("spWinArea");
 
   function draw(a) {
-    const ctx = spCanvas.getContext("2d"), sz = 540, cx = 270, r = 264, n = P.length, arc = (2 * Math.PI) / n;
-    ctx.clearRect(0, 0, sz, sz);
+    const ctx = spCanvas.getContext("2d"), cx = 270, r = 236, rimR = 266, n = P.length, arc = (2 * Math.PI) / n;
+    ctx.clearRect(0, 0, 540, 540);
+
+    // 3D মেটালিক গোল্ড রিম
+    const rimGrad = ctx.createLinearGradient(0, 0, 540, 540);
+    rimGrad.addColorStop(0, "#fef08a"); rimGrad.addColorStop(0.35, "#d97706");
+    rimGrad.addColorStop(0.7, "#78350f"); rimGrad.addColorStop(1, "#facc15");
+    ctx.beginPath(); ctx.arc(cx, cx, rimR, 0, 2 * Math.PI); ctx.fillStyle = rimGrad; ctx.fill();
+
+    // রিমের ভেতরের 3D শ্যাডো
+    ctx.beginPath(); ctx.arc(cx, cx, r + 6, 0, 2 * Math.PI); ctx.fillStyle = "#090d16"; ctx.fill();
+
+    // 3D স্লাইস (রেডিয়াল গ্রেডিয়েন্টসহ)
     for (let i = 0; i < n; i++) {
       const s = a + i * arc;
+      const rg = ctx.createRadialGradient(cx, cx, 20, cx, cx, r);
+      rg.addColorStop(0, P[i].c2); rg.addColorStop(0.55, P[i].c1); rg.addColorStop(1, P[i].c2);
       ctx.beginPath(); ctx.moveTo(cx, cx); ctx.arc(cx, cx, r, s, s + arc); ctx.closePath();
-      ctx.fillStyle = P[i].c; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = "#fff"; ctx.stroke();
-      ctx.save(); ctx.translate(cx, cx); ctx.rotate(s + arc / 2); ctx.textAlign = "right"; ctx.fillStyle = "#fff"; ctx.font = "bold 22px Arial";
+      ctx.fillStyle = rg; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = "#fef3c7"; ctx.stroke();
+
+      ctx.save(); ctx.translate(cx, cx); ctx.rotate(s + arc / 2);
+      ctx.textAlign = "right"; ctx.fillStyle = "#fff"; ctx.font = "bold 21px Arial";
+      ctx.shadowColor = "rgba(0,0,0,0.75)"; ctx.shadowBlur = 5; ctx.shadowOffsetY = 2;
       const t = (i === 0 && cfg.free_prize && cfg.free_prize !== "Free Earphone") ? cfg.free_prize : P[i].s;
-      ctx.fillText(t.slice(0, 14), r - 22, 8); ctx.restore();
+      ctx.fillText(t.slice(0, 14), r - 18, 7); ctx.restore();
     }
-    ctx.beginPath(); ctx.arc(cx, cx, 34, 0, 2 * Math.PI); ctx.fillStyle = "#111"; ctx.fill();
-    ctx.lineWidth = 4; ctx.strokeStyle = "#facc15"; ctx.stroke();
-    ctx.fillStyle = "#fff"; ctx.font = "bold 18px Arial"; ctx.textAlign = "center"; ctx.fillText("AG", cx, cx + 6);
+
+    // গ্লাস 3D শাইন
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cx, r, 0, 2 * Math.PI); ctx.clip();
+    const gl = ctx.createRadialGradient(cx - 80, cyOffset(cx), 10, cx - 50, cx - 60, r);
+    gl.addColorStop(0, "rgba(255,255,255,0.26)"); gl.addColorStop(0.6, "rgba(255,255,255,0.05)"); gl.addColorStop(1, "rgba(0,0,0,0.25)");
+    ctx.fillStyle = gl; ctx.fillRect(0, 0, 540, 540);
+    ctx.restore();
+
+    // ১৮টি ঝলমলে LED লাইট
+    for (let k = 0; k < 18; k++) {
+      const la = (k * 2 * Math.PI) / 18;
+      const lx = cx + Math.cos(la) * 252, ly = cx + Math.sin(la) * 252;
+      const on = (k + ledTick) % 2 === 0;
+      ctx.save();
+      ctx.beginPath(); ctx.arc(lx, ly, on ? 7 : 5, 0, 2 * Math.PI);
+      ctx.fillStyle = on ? "#fef08a" : "#38bdf8";
+      ctx.shadowColor = on ? "#facc15" : "#0088ff"; ctx.shadowBlur = on ? 12 : 6;
+      ctx.fill(); ctx.restore();
+    }
+
+    // 3D মাঝের গোল্ডেন হাব (AG)
+    const hub = ctx.createRadialGradient(cx - 12, cx - 12, 4, cx, cx, 42);
+    hub.addColorStop(0, "#fef9c3"); hub.addColorStop(0.5, "#eab308"); hub.addColorStop(1, "#78350f");
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.7)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
+    ctx.beginPath(); ctx.arc(cx, cx, 40, 0, 2 * Math.PI); ctx.fillStyle = hub; ctx.fill();
+    ctx.restore();
+    ctx.lineWidth = 3; ctx.strokeStyle = "#fff"; ctx.stroke();
+    ctx.fillStyle = "#111"; ctx.font = "bold 20px Arial"; ctx.textAlign = "center"; ctx.fillText("AG", cx, cx + 7);
   }
+  function cyOffset(c) { return c - 85; }
+
+  setInterval(() => { if (mod.classList.contains("open")) { ledTick++; draw(ang); } }, 550);
 
   function bdHr() {
     try { return parseInt(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", hour: "2-digit", hour12: false }).format(new Date()), 10); }
@@ -124,7 +167,7 @@
         sb.textContent = "✅ ছবি কনফার্ম হয়েছে!"; um.style.color = "#4ade80"; um.textContent = "✅ ছবি ও নাম ওয়েবসাইটে প্রকাশ হয়েছে! এখন WhatsApp-এ মেসেজ দিন।";
         wb.classList.remove("locked"); wb.href = "https://wa.me/" + SHOP_WHATSAPP + "?text=" + waText; wb.textContent = "💬 WhatsApp-এ মেসেজ দিয়ে কবে আসবেন জানান";
         await loadAll();
-        if (ses && typeof getSupabase === "function" && getSupabase()) loadAdm(getSupabase());
+        if (window._sp && window._sp.refreshAdm) window._sp.refreshAdm();
       } catch (e) { sb.disabled = false; sb.textContent = "📤 ছবি সাবমিট ও কনফার্ম করুন"; um.style.color = "#fca5a5"; um.textContent = "❌ আপলোড সমস্যা, আবার চেষ্টা করুন!"; }
     });
   }
@@ -165,7 +208,9 @@
 
     function anim(now) {
       const t = Math.min((now - sT) / 4200, 1);
-      ang = sA + (tgt - sA) * (1 - Math.pow(1 - t, 3)); draw(ang);
+      ang = sA + (tgt - sA) * (1 - Math.pow(1 - t, 3));
+      ledTick = Math.floor(t * 24);
+      draw(ang);
       if (t < 1) { requestAnimationFrame(anim); return; }
       busy = false; spGoBtn.disabled = false;
       if (!isAdm) localStorage.setItem("adib_sp_cnt", String(loc + 1));
@@ -175,83 +220,12 @@
     requestAnimationFrame(anim);
   });
 
-  function setModeBtns(m) {
-    const bp = g("btnSpinPub"), bt = g("btnSpinTri"), bo = g("btnSpinOff");
-    if (!bp) return;
-    bp.className = "spin-mode-btn" + (m === "public" ? " act-public" : "");
-    bt.className = "spin-mode-btn" + (m === "trial" ? " act-trial" : "");
-    bo.className = "spin-mode-btn" + (m === "off" ? " act-off" : "");
-  }
-
-  function injectAdm() {
-    const ap = g("adminPanel"); if (!ap || g("spinAdminCard")) return;
-    const c = document.createElement("div"); c.className = "admin-card"; c.id = "spinAdminCard";
-    c.innerHTML = `<h3>🎡 Spin &amp; Win কন্ট্রোল ও বিজয়ী তালিকা</h3><div style="font-size:12px;font-weight:bold;margin-bottom:6px;">১ ক্লিকে স্পিন চালু বা বন্ধ করুন (শুধু এডমিন কন্ট্রোল):</div><div class="spin-mode-row"><button type="button" class="spin-mode-btn" id="btnSpinTri">🧪 ট্রায়াল (Admin)</button><button type="button" class="spin-mode-btn" id="btnSpinPub">🟢 চালু (সবার জন্য)</button><button type="button" class="spin-mode-btn" id="btnSpinOff">🔴 বন্ধ (OFF)</button></div><div class="btn-row" style="margin-bottom:10px;"><div style="flex:1;"><label style="font-size:12px;font-weight:bold;">শুরু (সকাল):</label><select id="admSpinStart" style="width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;"><option value="6">6 AM</option><option value="7">7 AM</option><option value="8">8 AM</option><option value="9">9 AM</option><option value="10">10 AM</option><option value="11">11 AM</option></select></div><div style="flex:1;"><label style="font-size:12px;font-weight:bold;">শেষ (রাত):</label><select id="admSpinEnd" style="width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;"><option value="20">8 PM</option><option value="21">9 PM</option><option value="22">10 PM</option><option value="23">11 PM</option><option value="24">12 AM</option></select></div></div><div class="form-group"><label>১ নম্বর গিফটের নাম:</label><input type="text" id="admFreePrize" placeholder="🎁 MEGA GIFT" /></div><button class="btn-primary" id="admSaveSpinBtn" type="button">💾 সময় ও গিফটের নাম সেভ করুন</button><div class="admin-status" id="admSpinStatus"></div><h4 style="margin:16px 0 8px;border-top:1px solid #eee;padding-top:10px;">🏆 স্পিন বিজয়ী তালিকা</h4><div id="admWinnersList">লোড হচ্ছে...</div>`;
-    ap.appendChild(c);
-
-    async function qMode(m) {
-      const cl = typeof getSupabase === "function" ? getSupabase() : null; if (!cl) return;
-      const stEl = g("admSpinStatus"); stEl.textContent = "আপডেট হচ্ছে...";
-      const { error } = await cl.from("spin_settings").update({ mode: m }).eq("id", 1);
-      if (error) { stEl.textContent = "❌ " + error.message; return; }
-      cfg.mode = m; setModeBtns(m); updBtn();
-      stEl.textContent = m === "public" ? "✅ স্পিন সবার জন্য চালু হয়েছে!" : (m === "trial" ? "✅ এখন ট্রায়াল মোডে আছে।" : "🔴 স্পিন বন্ধ করা হয়েছে।");
-    }
-    g("btnSpinTri").addEventListener("click", () => qMode("trial"));
-    g("btnSpinPub").addEventListener("click", () => qMode("public"));
-    g("btnSpinOff").addEventListener("click", () => qMode("off"));
-    g("admSaveSpinBtn").addEventListener("click", async () => {
-      const cl = typeof getSupabase === "function" ? getSupabase() : null; if (!cl) return;
-      const stEl = g("admSpinStatus"); stEl.textContent = "সেভ হচ্ছে...";
-      const { error } = await cl.from("spin_settings").update({ start_hour: parseInt(g("admSpinStart").value, 10), end_hour: parseInt(g("admSpinEnd").value, 10), free_prize: g("admFreePrize").value.trim() || "🎁 MEGA GIFT" }).eq("id", 1);
-      if (error) { stEl.textContent = "❌ " + error.message; return; }
-      stEl.textContent = "✅ সেভ হয়েছে!"; await loadAll();
-    });
-  }
-
-  async function loadAdm(cl) {
-    injectAdm(); setModeBtns(cfg.mode || "trial");
-    g("admSpinStart").value = String(cfg.start_hour ?? 9); g("admSpinEnd").value = String(cfg.end_hour ?? 22); g("admFreePrize").value = cfg.free_prize || "🎁 MEGA GIFT";
-    const el = g("admWinnersList");
-    const { data, error } = await cl.from("spin_winners").select("*").order("created_at", { ascending: false }).limit(40);
-    if (error) { el.textContent = "লোড হয়নি: " + error.message; return; }
-    if (!data || data.length === 0) { el.textContent = "এখনো কেউ স্পিন করেনি।"; return; }
-    el.innerHTML = "";
-    data.forEach((w) => {
-      const row = document.createElement("div"); row.className = "spin-admin-row";
-      const lf = document.createElement("div"); lf.style.cssText = "display:flex;align-items:center;gap:8px;";
-      const th = document.createElement("img"); th.src = w.photo_url || "https://placehold.co/50x50?text=No+Pic"; th.style.cssText = "width:42px;height:42px;border-radius:50%;object-fit:cover;";
-      const inf = document.createElement("div");
-      inf.innerHTML = "<strong>" + w.name.replace(/</g, "&lt;") + "</strong> (" + w.phone.replace(/</g, "&lt;") + ")<br><span style='color:#0369a1;font-weight:bold;'>" + w.prize.replace(/</g, "&lt;") + "</span> • কোড: <strong>" + w.code.replace(/</g, "&lt;") + "</strong>" + (w.photo_url ? "" : " <span style='color:#dc2626;'>(ছবি দেয়নি)</span>");
-      lf.append(th, inf);
-      const bs = document.createElement("div"); bs.className = "admin-item-btns";
-      const pb = document.createElement("button"); pb.type = "button"; pb.className = "btn-small " + (w.show_on_site ? "btn-instock" : "btn-edit"); pb.textContent = w.show_on_site ? "👁️ হেডলাইনে আছে" : "📢 হেডলাইনে দিন";
-      pb.addEventListener("click", async () => { await cl.from("spin_winners").update({ show_on_site: !w.show_on_site }).eq("id", w.id); await loadAll(); await loadAdm(cl); });
-      const cb = document.createElement("button"); cb.type = "button"; cb.className = "btn-small " + (w.collected ? "btn-instock" : "btn-sold"); cb.textContent = w.collected ? "✓ প্রাইজ নিয়েছে" : "Collected?";
-      cb.addEventListener("click", async () => { await cl.from("spin_winners").update({ collected: !w.collected }).eq("id", w.id); await loadAdm(cl); });
-      const db = document.createElement("button"); db.type = "button"; db.className = "btn-small btn-del"; db.textContent = "🗑️";
-      db.addEventListener("click", async () => {
-        if (w.photo_url && w.photo_url.includes("/winner-photos/")) { const p = w.photo_url.split("/winner-photos/")[1]; if (p) await cl.storage.from("winner-photos").remove([p]); }
-        await cl.from("spin_winners").delete().eq("id", w.id); await loadAll(); await loadAdm(cl);
-      });
-      bs.append(pb, cb, db); row.append(lf, bs); el.appendChild(row);
-    });
-  }
-
-  let bound = false;
-  function tryBind() {
-    if (bound) return true;
-    const cl = typeof getSupabase === "function" ? getSupabase() : null;
-    if (!cl) return false;
-    bound = true;
-    cl.auth.getSession().then((r) => { ses = r && r.data ? r.data.session : null; updBtn(); if (ses) loadAdm(cl); }).catch(() => {});
-    cl.auth.onAuthStateChange((_e, s) => { ses = s || null; updBtn(); if (ses) loadAdm(cl); });
-    return true;
-  }
-
+  window._sp = {
+    getCfg: () => cfg,
+    setSes: (s) => { ses = s; updBtn(); },
+    updBtn: updBtn,
+    loadAll: loadAll,
+    refreshAdm: null
+  };
   loadAll();
-  if (!tryBind()) {
-    let tr = 0;
-    const iv = setInterval(() => { tr++; if (tryBind() || tr > 60) clearInterval(iv); }, 250);
-  }
 })();
