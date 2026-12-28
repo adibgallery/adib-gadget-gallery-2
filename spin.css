@@ -62,3 +62,5 @@
 .spin-mode-btn.act-off { background: #dc2626; color: #fff; }
 .spin-reset-btn { width: 100%; background: #7c3aed; color: #fff; border: none; border-radius: 6px; padding: 10px; font-size: 13px; font-weight: bold; cursor: pointer; margin-top: 8px; }
 .spin-admin-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid #eee; font-size: 13px; text-align: left; }
+.win-chip { font-size: 14px !important; padding: 5px 14px 5px 6px !important; border-radius: 36px !important; gap: 10px !important; }
+.win-chip img { width: 58px !important; height: 58px !important; border: 2px solid #facc15 !important; flex-shrink: 0 !important; }
