@@ -1,13 +1,23 @@
 (function () {
   const g = (id) => document.getElementById(id);
 
+  async function refreshAdmStats() {
+    const cl = typeof getSupabase === "function" ? getSupabase() : null;
+    if (!cl || !window._sp || !window._sp.getSes()) return;
+    const { data, error } = await cl.rpc("get_spin_admin_stats");
+    if (error || !data) return;
+    const txt = "📊 আজ স্পিন: " + data.today_spins + " জন • আজ উইন: " + data.today_wins + "/10 (মেগা: " + data.today_big + "/1) • মোট: " + data.round_wins + "/20";
+    if (g("spAdmStats")) g("spAdmStats").textContent = txt;
+    if (g("admCardStats")) g("admCardStats").textContent = txt;
+  }
+
   function injectSpinPopControls() {
     const card = g("spinCardBox"), clBtn = g("spClose"), foot = g("spinFootTxt");
     if (card && !g("spAdmQuickBar")) {
       const qb = document.createElement("div");
       qb.id = "spAdmQuickBar";
       qb.style.cssText = "display:none;background:#1e293b;border:1px solid #38bdf8;border-radius:8px;padding:8px;margin:0 0 10px;text-align:center;";
-      qb.innerHTML = `<div style="font-size:11px;color:#bae6fd;font-weight:bold;margin-bottom:5px;">🔐 Admin Spin Control (শুধু এডমিনের জন্য)</div><div class="spin-mode-row" style="margin-bottom:0;"><button type="button" class="spin-mode-btn" id="qSpTri">🧪 ট্রায়াল</button><button type="button" class="spin-mode-btn" id="qSpPub">🟢 চালু (ON)</button><button type="button" class="spin-mode-btn" id="qSpOff">🔴 বন্ধ (OFF)</button></div>`;
+      qb.innerHTML = `<div style="font-size:11px;color:#bae6fd;font-weight:bold;margin-bottom:5px;">🔐 Admin Spin Control (শুধু এডমিনের জন্য)</div><div class="spin-mode-row" style="margin-bottom:0;"><button type="button" class="spin-mode-btn" id="qSpTri">🧪 ট্রায়াল</button><button type="button" class="spin-mode-btn" id="qSpPub">🟢 চালু (ON)</button><button type="button" class="spin-mode-btn" id="qSpOff">🔴 বন্ধ (OFF)</button></div><div id="spAdmStats" style="font-size:11px;color:#fde047;margin-top:6px;font-weight:bold;">হিসাব লোড হচ্ছে...</div>`;
       card.insertBefore(qb, clBtn.nextSibling);
 
       const rb = document.createElement("button");
@@ -20,11 +30,7 @@
         const cl = typeof getSupabase === "function" ? getSupabase() : null;
         if (!cl || !window._sp || !window._sp.getSes()) return;
         const { error } = await cl.from("spin_settings").update({ mode: m }).eq("id", 1);
-        if (!error) {
-          window._sp.getCfg().mode = m;
-          window._sp.updBtn();
-          loadAdm(cl);
-        }
+        if (!error) { window._sp.getCfg().mode = m; window._sp.updBtn(); loadAdm(cl); }
       }
       g("qSpTri").addEventListener("click", () => setQMode("trial"));
       g("qSpPub").addEventListener("click", () => setQMode("public"));
@@ -116,6 +122,7 @@
       g("qSpPub").className = "spin-mode-btn" + (m === "public" ? " act-public" : "");
       g("qSpTri").className = "spin-mode-btn" + (m === "trial" ? " act-trial" : "");
       g("qSpOff").className = "spin-mode-btn" + (m === "off" ? " act-off" : "");
+      if (s) refreshAdmStats();
     }
     if (g("admTestResetBtn")) g("admTestResetBtn").style.display = s ? "inline-block" : "none";
     if (g("winBarAdmBtn")) g("winBarAdmBtn").style.display = s ? "inline-block" : "none";
@@ -124,7 +131,7 @@
   function injectAdm() {
     const ap = g("adminPanel"); if (!ap || g("spinAdminCard")) return;
     const c = document.createElement("div"); c.className = "admin-card"; c.id = "spinAdminCard";
-    c.innerHTML = `<h3>🎡 Spin &amp; Win কন্ট্রোল ও বিজয়ী তালিকা</h3><div class="btn-row" style="margin-bottom:10px;"><div style="flex:1;"><label style="font-size:12px;font-weight:bold;">শুরু (সকাল):</label><select id="admSpinStart" style="width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;"><option value="6">6 AM</option><option value="7">7 AM</option><option value="8">8 AM</option><option value="9">9 AM</option><option value="10">10 AM</option><option value="11">11 AM</option></select></div><div style="flex:1;"><label style="font-size:12px;font-weight:bold;">শেষ (রাত):</label><select id="admSpinEnd" style="width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;"><option value="20">8 PM</option><option value="21">9 PM</option><option value="22">10 PM</option><option value="23">11 PM</option><option value="24">12 AM</option></select></div></div><div class="form-group"><label>১ নম্বর মেগা গিফটের নাম:</label><input type="text" id="admFreePrize" /></div><button class="btn-primary" id="admSaveSpinBtn" type="button">💾 সময় ও গিফটের নাম সেভ করুন</button><button class="spin-reset-btn" id="admResetRoundBtn" type="button">🔄 নতুন স্পিন অফার শুরু করুন (রাউন্ড #<span id="admSpinRound">1</span>)</button><div class="admin-status" id="admSpinStatus"></div><h4 style="margin:16px 0 8px;border-top:1px solid #eee;padding-top:10px;">🏆 স্পিন বিজয়ী তালিকা</h4><div id="admWinnersList">লোড হচ্ছে...</div>`;
+    c.innerHTML = `<h3>🎡 Spin &amp; Win কন্ট্রোল ও বিজয়ী তালিকা</h3><div id="admCardStats" style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:6px;padding:8px 10px;font-size:13px;font-weight:bold;color:#0369a1;margin-bottom:12px;">হিসাব লোড হচ্ছে...</div><div class="btn-row" style="margin-bottom:10px;"><div style="flex:1;"><label style="font-size:12px;font-weight:bold;">শুরু (সকাল):</label><select id="admSpinStart" style="width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;"><option value="6">6 AM</option><option value="7">7 AM</option><option value="8">8 AM</option><option value="9">9 AM</option><option value="10">10 AM</option><option value="11">11 AM</option></select></div><div style="flex:1;"><label style="font-size:12px;font-weight:bold;">শেষ (রাত):</label><select id="admSpinEnd" style="width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;"><option value="20">8 PM</option><option value="21">9 PM</option><option value="22">10 PM</option><option value="23">11 PM</option><option value="24">12 AM</option></select></div></div><div class="form-group"><label>১ নম্বর মেগা গিফটের নাম:</label><input type="text" id="admFreePrize" /></div><button class="btn-primary" id="admSaveSpinBtn" type="button">💾 সময় ও গিফটের নাম সেভ করুন</button><button class="spin-reset-btn" id="admResetRoundBtn" type="button">🔄 নতুন স্পিন অফার শুরু করুন (রাউন্ড #<span id="admSpinRound">1</span>)</button><div class="admin-status" id="admSpinStatus"></div><h4 style="margin:16px 0 8px;border-top:1px solid #eee;padding-top:10px;">🏆 স্পিন বিজয়ী তালিকা</h4><div id="admWinnersList">লোড হচ্ছে...</div>`;
     ap.appendChild(c);
 
     g("admSaveSpinBtn").addEventListener("click", async () => {
@@ -143,11 +150,12 @@
       if (error) { stEl.textContent = "❌ " + error.message; return; }
       if (window._sp) { window._sp.getCfg().spin_round = data; await window._sp.loadAll(); }
       g("admSpinRound").textContent = String(data || 1); stEl.textContent = "✅ নতুন রাউন্ড #" + data + " চালু হয়েছে!";
+      refreshAdmStats();
     });
   }
 
   async function loadAdm(cl) {
-    injectAdm();
+    injectAdm(); refreshAdmStats();
     const cfg = window._sp ? window._sp.getCfg() : { start_hour: 9, end_hour: 22, free_prize: "🎁 MEGA GIFT (Premium ANC Airpod)", spin_round: 1 };
     g("admSpinStart").value = String(cfg.start_hour ?? 9); g("admSpinEnd").value = String(cfg.end_hour ?? 22);
     g("admFreePrize").value = cfg.free_prize || "🎁 MEGA GIFT (Premium ANC Airpod)"; g("admSpinRound").textContent = String(cfg.spin_round || 1);
